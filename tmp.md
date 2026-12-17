@@ -6,6 +6,8 @@ Harness Engineering 是给在这个项目里工作的 AI Agent 用的操作系�
 
 技能本身不做业务功能。用下面这些提示词叫它，它才去读对应参考文档并落地。
 
+以下均为独立的练习示例，不代表本项目需求、现状或操作授权。当前工作以 `AGENTS.md` 为准。
+
 ## 三种入口
 
 ### 1. 新项目 / 空项目
@@ -14,8 +16,7 @@ Harness Engineering 是给在这个项目里工作的 AI Agent 用的操作系�
 
 ```text
 /harness-engineering-zh
-这是空项目 0_zmq。按新项目流程做完整设置。
-先评估：Python 3.11+、单人、Agent 用来守质量门，不做业务代码。
+请先了解项目所处阶段、协作方式和实际需求。不要自行选择技术栈。
 然后按 01 → 02 → 03 → 05 落地。多 Agent、长任务、循环、记忆先不要加。
 ```
 
@@ -27,7 +28,7 @@ Harness Engineering 是给在这个项目里工作的 AI Agent 用的操作系�
 
 ```text
 /harness-engineering-zh
-诊断：Agent 每次都在 route handler 里直接写 SQL，修完下次还犯。
+诊断：Agent 反复违反同一条已确认的约束，修完下次还犯。
 先读诊断文档，指出缺的是哪一层，只做最小修复。
 ```
 
@@ -54,7 +55,7 @@ Harness Engineering 是给在这个项目里工作的 AI Agent 用的操作系�
 ```text
 /harness-engineering-zh
 按项目设置层给这个仓库写 Harness 入口。
-AGENTS.md 控制在 50–200 行：快速开始、架构两三段、目录、5–10 条必须遵守的规则、文档地图、常见任务。
+AGENTS.md 控制在 100 行以内：快速开始、架构两三段、目录、5–10 条必须遵守的规则、文档地图、常见任务。
 详细内容写到 docs/architecture.md、docs/conventions.md、docs/testing.md，AGENTS.md 只做指针。
 ```
 
@@ -62,7 +63,7 @@ AGENTS.md 控制在 50–200 行：快速开始、架构两三段、目录、5�
 
 ```text
 /harness-engineering-zh
-在 src/auth/ 加一份 DESIGN_NOTES.md，只写这个目录为什么这样拆、新代码该跟哪个文件。
+在 <需要说明的现有目录> 加一份 DESIGN_NOTES.md，只写这个目录为什么这样拆、新代码该跟哪个文件。
 不要把这份说明再复制进 AGENTS.md。
 ```
 
@@ -84,7 +85,7 @@ AGENTS.md 只做路由。超过 100 行的 docs 加目录。
 ```text
 /harness-engineering-zh
 不要写分步骤操作手册。
-用地图说明 auth 在哪：login → validate → session，速率限制跟 src/middleware/rateLimit.ts，测试在 src/auth/__tests__/。
+说明 <已批准的模块> 的职责、现有调用关系、相关约束和测试位置。
 把这段写进 docs/architecture.md，并在 AGENTS.md 加一行指针。
 ```
 
@@ -97,7 +98,7 @@ AGENTS.md 只做路由。超过 100 行的 docs 加目录。
 ```text
 /harness-engineering-zh
 按约束层加护栏，只针对已经发生过的错。
-规则：UI 不能直接 import repo，必须经 service。
+规则取自已批准的设计，注明来源和违反规则的实例。
 用 lint 拒绝违规。同时写明 Agent 权限：可以改 src/、跑测试；不可以改 CI、删测试、push main、改真实 .env。
 ```
 
@@ -105,8 +106,8 @@ AGENTS.md 只做路由。超过 100 行的 docs 加目录。
 
 ```text
 /harness-engineering-zh
-把「用户创建前必须 hash 密码」写成测试，当作可执行规范。
-禁止 as any 和忽略类型错误。pre-commit 跑类型检查、lint、变更相关测试。
+把「<已确认的验收条件>」写成测试，当作可执行规范。
+根据已有工具选择合适的检查方式，记录运行方法。
 ```
 
 注释：测试是 Agent 能读的契约。钩子让违规在提交时就失败，而不是等人工发现。
@@ -123,7 +124,7 @@ AGENTS.md 只做路由。超过 100 行的 docs 加目录。
 验收者不能是写代码的那个 Agent。
 ```
 
-注释：空泛的「去做认证」会漂。验收分离是为了避免实现者给自己打高分。
+注释：空泛的「去做功能」会漂。验收分离是为了避免实现者给自己打高分。
 
 ```text
 /harness-engineering-zh
@@ -150,10 +151,10 @@ Generator 和 Evaluator 开工前先写 sprint contract：做什么、怎样算�
 ```text
 /harness-engineering-zh
 加一个只读的 GC 扫描：对照 docs/ 和代码，列出不一致、死代码、违反约定的地方。只报告，不改代码。
-前端改完后用浏览器走一遍主路径，不只看截图。
+如已有产品，按获批的用户场景验证主要路径。
 ```
 
-注释：GC 在偏差变成债务前发现它。浏览器验证确认的是行为，不是页面看起来对。
+注释：GC 在偏差变成债务前发现它。验证时记录实际观察到的行为。
 
 ### 长运行任务
 
@@ -246,7 +247,3 @@ Generator 和 Evaluator 开工前先写 sprint contract：做什么、怎样算�
 ```
 
 注释：诊断的固定三步是定位层级、做最小修复、用原场景复验。
-
-## 本仓库现状
-
-2026-12-17：产品名是 infer_link。工程契约以根目录 `AGENTS.md` 为准。上文是 Harness 技能的提示词例子，不是本仓库的技术方案。不要按方案 A 或 Python 质量内核落地。

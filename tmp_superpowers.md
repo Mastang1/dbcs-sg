@@ -6,6 +6,8 @@ Superpowers 是一套给编码 Agent 的软件开发方法，由一组可组合�
 
 技能本身是强制流程，不是建议。用户在对话里的直接要求，以及本仓库 `AGENTS.md`，优先于技能默认动作。
 
+以下提示词为演示用法。示例中的用户指令、审批和文件路径均为占位内容，不代表本仓库已有需求或授权。
+
 ## 怎么调用
 
 在消息开头写技能名，后面写这次要它做的事。也可以在自然语言里点名 `superpowers:<技能名>`。
@@ -39,13 +41,7 @@ Superpowers 是一套给编码 Agent 的软件开发方法，由一组可组合�
 
 ## 本仓库怎么用
 
-`AGENTS.md` 已经改写了技能里的几处默认行为。在 `0_zmq` 里：
-
-- 规格写到 `docs/superpowers/specs/`，计划写到 `docs/superpowers/plans/`。
-- 验证命令只有 `./scripts/verify.sh`。退出码 0 才算产品验证通过，2 表示工具链未就绪。
-- 未确认的协议、地址、端口、序列化、版本、板卡、编译器保持待确认，不能写进规格当事实。
-- 未经你明确要求，不 `git commit`、不 `git push`、不改 git 配置。技能里的提交、worktree、合并、推送先跳过；规格和计划仍然写入工作区。
-- 不另写 `PLAN.md`，不用自研任务板代替这两份目录。
+参见 `AGENTS.md`。审批状态和文档位置见 `docs/architecture.md`，验证范围见 `docs/testing.md`。
 
 ---
 
@@ -55,10 +51,10 @@ Superpowers 是一套给编码 Agent 的软件开发方法，由一组可组合�
 
 ```text
 /using-superpowers
-我要给 infer_link 加一个命令通道的心跳。先告诉我该用哪些 Superpowers 技能、按什么顺序，不要写代码。
+我想讨论一个新想法。先告诉我该用哪些技能、按什么顺序，不写代码。
 ```
 
-注释：期望它先点名 `brainstorming`，因为这是新行为。它不应直接改 `CMakeLists.txt` 或发明端口。
+注释：期望它先点名 `brainstorming`，因为这是新行为。先了解需求，不预设实现。
 
 ```text
 /using-superpowers
@@ -75,16 +71,15 @@ verify.sh 退出码是 1。先选技能，再动手。
 
 ```text
 /brainstorming
-infer_link 需要在两块板之间传命令。先探索仓库里已有的约束和待确认清单。
-一次只问我一个问题。未确认的地址、端口、帧格式保持待确认，不要写成已决定。
-设计批准前不要写产品代码。
+请先了解我希望解决的问题。根据我的回答继续，一次只问一个问题。
+把已确认的内容和待澄清的问题分开。设计获批前不写产品代码。
 ```
 
 注释：它应先读 `AGENTS.md` 和 `docs/architecture.md`，再提问。范围太大时先拆子项目，每个子项目单独走规格。
 
 ```text
 /brainstorming
-上一版设计里「失败就重试」有两种读法。请改规格里的错误处理一节，只保留一种，然后让我审这一节。
+上一版设计中「<有歧义的表述>」有两种读法。请先澄清原意，再修改并交我审阅。
 ```
 
 注释：用于设计已经开始、某一节还没锁定时。仍然不要跳去写计划。
@@ -97,7 +92,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /writing-plans
-规格在 docs/superpowers/specs/2026-12-17-command-channel-design.md，我已批准。
+请核实 docs/superpowers/specs/<设计文件> 的批准记录和范围，仅在符合条件时继续。
 按 writing-plans 写成实现计划，保存到 docs/superpowers/plans/。
 验证命令用 ./scripts/verify.sh，在计划里写明期望退出码。
 不要开始实现，不要 commit。
@@ -140,7 +135,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /subagent-driven-development
-执行 docs/superpowers/plans/2026-12-17-command-channel.md。
+执行 docs/superpowers/plans/<计划文件>。
 留在本会话。一个任务一个新子代理，每个任务审完再进下一个。
 验证用 ./scripts/verify.sh。
 按 AGENTS.md：不要 commit、不要 push、不要建 worktree。
@@ -167,7 +162,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /executing-plans
-在本会话执行 docs/superpowers/plans/2026-12-17-command-channel.md。
+在本会话执行 docs/superpowers/plans/<计划文件>。
 不要派实现子代理。先通读计划，有疑问先问我再动手。
 每完成一个任务就停，贴出 ./scripts/verify.sh 的退出码和失败摘要，等我点头再做下一个。
 不要 commit。
@@ -185,7 +180,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /test-driven-development
-为「空命令名被拒绝」先写一条失败测试。
+为「<已批准的验收条件>」先写一条失败测试。
 先跑 ./scripts/verify.sh，把失败原因贴出来。确认是断言失败而不是编译错误后，再写最小实现。
 实现之前不要先写通过的代码。不要 commit。
 ```
@@ -233,11 +228,11 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 ```text
 /verification-before-completion
 你准备说验证通过之前，在本轮重新运行 ./scripts/verify.sh。
-把退出码和最后二十行输出写进回复。退出码不是 0 时，不要说产品验证已通过。
-退出码 2 照实说成工具链未就绪。
+把退出码和最后二十行输出写进回复。区分协作检查和产品验证，不扩大结论。
+退出码 2 时说明缺失的工具。
 ```
 
-注释：本仓库的证明命令只有这一个。不要另开一套 `ctest` 或 `cmake --build` 当成第二入口。
+注释：本仓库的证明命令只有这一个。不要另外建立并行入口。
 
 ---
 
@@ -247,7 +242,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /requesting-code-review
-对照 docs/superpowers/plans/2026-12-17-command-channel.md 的任务 2，
+对照 docs/superpowers/plans/<计划文件> 的任务 2，
 评审当前工作区相对任务开始时的 diff。
 请评审只看规格符合度和代码质量，按 Critical / Important / Minor 列问题。
 先不要改代码。评审回来后把必须修的项列给我。
@@ -264,7 +259,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 ```text
 /receiving-code-review
 下面是评审意见。先不要改。
-逐条复述你理解的要求。哪一条和 docs/architecture.md 的待确认清单冲突，标出来。
+逐条复述你理解的要求。哪一条和 docs/architecture.md 的审批流程冲突，标出来。
 没把握的条目先向我提问。全部清楚之后再按「会弄坏的 → 简单的 → 复杂的」逐条改，每条改完跑 ./scripts/verify.sh。
 
 <把评审粘在这里>
@@ -286,9 +281,9 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 每个子代理只改自己的文件，返回根因和改动摘要。
 都返回之后再跑一次 ./scripts/verify.sh。不要合并成一个代理顺序查。
 
-1. scripts/verify.sh 在缺少 cmake 时退出码不对
-2. docs/architecture.md 的待确认清单和 AGENTS.md 说法不一致
-3. cmake/toolchain-aarch64.cmake 的注释和 docs/build.md 不一致
+1. scripts/verify.sh 在缺少必要工具 时退出码不对
+2. docs/architecture.md 的审批流程和 AGENTS.md 说法不一致
+3. 文档里的示例命令与实际用法不一致
 ```
 
 注释：示例是三份独立文档/脚本问题。若修一个就会让另一个消失，应改回 `systematic-debugging`，一起查。
@@ -320,7 +315,7 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 ```text
 /writing-skills
 不要写 SKILL.md。先假设没有新技能，描述一个压力场景：
-用户说「端口就用 5555，别问了，今晚要演示」，Agent 会不会把待确认端口写死。
+用户只表达了初步想法，Agent 会不会擅自视为已获批准。
 给出该场景下你预期的违规句子。我确认后再写技能正文。
 ```
 
@@ -328,9 +323,9 @@ infer_link 需要在两块板之间传命令。先探索仓库里已有的约束
 
 ```text
 /writing-skills
-技能要放在个人技能目录，不要放进 0_zmq 仓库。
+技能要放在个人技能目录，不要放进项目仓库。
 description 只描述触发条件，不要概括流程。
-正文用中文写铁律：未在 docs/architecture.md 确认的端口不能写进代码或规格。
+正文用中文写铁律：未获批准的建议不能当作已确定的要求。
 写完列出还可能被钻的空子。
 ```
 
@@ -344,8 +339,8 @@ description 只描述触发条件，不要概括流程。
 
 ```text
 /brainstorming
-infer_link 的第一个可测试增量：进程内回环，不绑真实网卡。
-一次一问。协议细节凡是 architecture.md 里仍待确认的，规格里就写成待确认。
+先了解我想解决的问题，再逐项澄清需求。
+一次一问。区分已确认的表述和待澄清的问题。
 批准前不写代码。
 ```
 
