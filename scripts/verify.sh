@@ -1,113 +1,107 @@
 #!/usr/bin/env bash
-# infer_link 的唯一验证入口。
-# 0：结构与 Linux x86_64 构建通过
-# 1：结构或构建失败
-# 2：结构通过，但主机或交叉工具链未就绪
-set -euo pipefail
+# 0 仅表示所选模式成功，1 检查失败，2 环境未就绪。
+set -Eeuo pipefail
+trap 'exit 1' ERR
+export LC_ALL=C
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+root=$PWD
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$root"
-
-mode="host"
-if [[ "${1:-}" == "--cross" ]]; then
-  mode="cross"
-elif [[ $# -gt 0 ]]; then
-  echo "用法: ./scripts/verify.sh [--cross]" >&2
-  exit 1
-fi
-
-fail() {
-  echo "FAIL: $*" >&2
-  exit 1
+fail() { echo "FAIL: $*" >&2; exit 1; }
+unavailable() { echo "环境未就绪: $*" >&2; exit 2; }
+usage() { fail "用法: ./scripts/verify.sh [--cross|--self-test]"; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || unavailable "找不到 $1"
 }
 
-[[ -f AGENTS.md ]] || fail "缺少 AGENTS.md"
-[[ -f CLAUDE.md ]] || fail "缺少 CLAUDE.md"
-grep -q "AGENTS.md" CLAUDE.md || fail "CLAUDE.md 未引用 AGENTS.md"
-
-line_count="$(wc -l < AGENTS.md | tr -d '[:space:]')"
-if [[ "$line_count" -gt 100 ]]; then
-  fail "AGENTS.md 有 ${line_count} 行，超过 100 行"
+mode=host
+if (( $# )); then
+  (( $# == 1 )) || usage
+  case "$1" in
+    --cross) mode=cross ;;
+    --self-test) mode=self-test ;;
+    *) usage ;;
+  esac
 fi
 
-required=(
-  docs/architecture.md
-  docs/conventions.md
-  docs/testing.md
-  docs/build.md
-  CMakeLists.txt
-  cmake/toolchain-aarch64.cmake
-  .clang-format
-)
+required=(AGENTS.md CLAUDE.md docs/architecture.md docs/conventions.md
+          docs/testing.md docs/build.md CMakeLists.txt cmake/toolchain-aarch64.cmake
+          .clang-format)
 for path in "${required[@]}"; do
-  [[ -f "$path" ]] || fail "缺少 ${path}"
+  [[ -s "$path" ]] || fail "缺少或空文件: $path"
 done
+grep -Eq '^@AGENTS\.md[[:space:]]*$' CLAUDE.md || fail "CLAUDE.md 未引用 @AGENTS.md"
+lines=$(awk 'END {print NR}' AGENTS.md)
+(( lines <= 100 )) || fail "AGENTS.md 有 $lines 行，超过 100 行"
 
-grep -q "CMAKE_CXX_STANDARD 17" CMakeLists.txt || fail "CMake 未把 C++ 标准固定为 17"
+# 只接受工程约定的单行设定，不把注释或重复覆盖当作有效配置。
+check_setting() {
+  awk -v key="$1" -v value="$2" '
+    { sub(/#.*/, ""); gsub(/[()]/, " ") }
+    tolower($1) == "set" && $2 == key { count++; valid = (NF == 3 && $3 == value) }
+    END { exit !(count == 1 && valid) }
+  ' CMakeLists.txt || fail "C++17 要求唯一的 set($1 $2)"
+}
+check_setting CMAKE_CXX_STANDARD 17
+check_setting CMAKE_CXX_STANDARD_REQUIRED ON
+check_setting CMAKE_CXX_EXTENSIONS OFF
 
 need_tests=0
-if find src include tests -type f \( -name '*.cpp' -o -name '*.cc' -o -name '*.cxx' \) -print -quit 2>/dev/null | grep -q .; then
-  need_tests=1
-fi
-
+for dir in src include tests; do
+  [[ -e "$dir" ]] || continue
+  [[ -d "$dir" && ! -L "$dir" ]] || fail "$dir 应为工程目录"
+  found=$(find "$dir" -type f \( -iname '*.cpp' -o -iname '*.cc' -o -iname '*.cxx' \
+    -o -name '*.C' -o -iname '*.h' -o -iname '*.hh' -o -iname '*.hpp' \
+    -o -iname '*.hxx' -o -iname '*.inl' -o -iname '*.ipp' \) -print -quit) \
+    || fail "扫描 $dir 失败"
+  if [[ -n "$found" ]]; then need_tests=1; fi
+done
 echo "结构检查通过"
 
-run_cmake_build() {
-  local build_dir="$1"
+build() {
+  local dir=$1
   shift
-  cmake -S . -B "$build_dir" "$@"
-  cmake --build "$build_dir"
-  if [[ "$need_tests" -eq 1 ]]; then
-    local listed
-    listed="$(cd "$build_dir" && ctest -N)"
-    if ! grep -q "Total Tests: [1-9]" <<<"$listed"; then
-      fail "已有 C++ 源文件，但 ${build_dir} 中没有 CTest 测试"
-    fi
-  fi
-  (cd "$build_dir" && ctest --output-on-failure)
+  cmake -S . -B "$dir" -G "Unix Makefiles" "$@" || fail "配置失败: $dir"
+  cmake --build "$dir" || fail "编译失败: $dir"
 }
 
-require_host_tools() {
-  local missing=0
-  if ! command -v cmake >/dev/null 2>&1; then
-    echo "未找到 cmake"
-    missing=1
-  fi
-  if ! command -v make >/dev/null 2>&1; then
-    echo "未找到 make"
-    missing=1
-  fi
-  if ! command -v c++ >/dev/null 2>&1 && ! command -v g++ >/dev/null 2>&1; then
-    echo "未找到 C++ 编译器"
-    missing=1
-  fi
-  if [[ "$missing" -ne 0 ]]; then
-    exit 2
-  fi
-}
-
-if [[ "$mode" == "cross" ]]; then
-  if [[ -z "${INFER_LINK_AARCH64_CC:-}" || -z "${INFER_LINK_AARCH64_CXX:-}" ]]; then
-    echo "ARM64 编译器待确认。请设置 INFER_LINK_AARCH64_CC 和 INFER_LINK_AARCH64_CXX。见 docs/build.md"
-    exit 2
-  fi
-  require_host_tools
-  run_cmake_build build/aarch64 -G "Unix Makefiles" \
-    -DCMAKE_TOOLCHAIN_FILE="${root}/cmake/toolchain-aarch64.cmake" \
-    -DCMAKE_BUILD_TYPE=Release
-  echo "交叉编译验证通过"
+if [[ $mode == cross ]]; then
+  [[ -n ${INFER_LINK_AARCH64_CC:-} && -n ${INFER_LINK_AARCH64_CXX:-} ]] \
+    || unavailable "ARM64 编译器未设置，见 docs/build.md"
+  require_tool "$INFER_LINK_AARCH64_CC"
+  require_tool "$INFER_LINK_AARCH64_CXX"
+  require_tool cmake
+  require_tool make
+  build build/aarch64 -DCMAKE_TOOLCHAIN_FILE="$root/cmake/toolchain-aarch64.cmake" \
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+  echo "交叉构建成功，未执行板卡测试"
   exit 0
 fi
 
-os="$(uname -s)"
-mach="$(uname -m)"
-if [[ "$os" != "Linux" || "$mach" != "x86_64" ]]; then
-  echo "结构检查已通过。主机编译需要 Linux x86_64，当前是 ${os} ${mach}。这次跳过不是产品测试通过。"
-  exit 2
+[[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || unavailable "主机验证需要 Linux x86_64"
+for tool in cmake make ctest; do require_tool "$tool"; done
+if [[ -n ${CXX:-} ]]; then
+  require_tool "${CXX%% *}"
+elif ! command -v c++ >/dev/null && ! command -v g++ >/dev/null && ! command -v clang++ >/dev/null; then
+  unavailable "未找到 C++ 编译器"
 fi
 
-require_host_tools
-run_cmake_build build/host -G "Unix Makefiles" \
-  -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-echo "主机验证通过"
+if [[ $mode == self-test ]]; then
+  require_tool python3
+  require_tool cc
+  require_tool c++
+  python3 scripts/verify_selftest.py || fail "验证脚本自测失败"
+  echo "Harness 自测通过，未构建产品"
+  exit 0
+fi
+
+build build/host -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+# 兼容 CMake 3.16，核对本次 CTest 的实际结果，忽略禁用和跳过的测试。
+log=build/host/verify-ctest.log
+(cd build/host && ctest --output-on-failure) 2>&1 | tee "$log" || fail "CTest 失败"
+if grep -Eq '^[[:space:]]*[0-9]+/[0-9]+ Test +#[0-9]+: .* +Passed +[0-9.]+ sec' "$log"; then
+  echo "主机构建和测试通过"
+elif (( need_tests )); then
+  fail "已有 C++ 源文件或头文件，但本次 CTest 无通过的测试"
+else
+  echo "主机工程骨架验证通过，未执行产品测试"
+fi

@@ -4,6 +4,12 @@
 
 技术栈：C++17、Linux、CMake、libzmq、GoogleTest。日常验证目标是 Linux x86_64。ARM64 为交叉编译，工具链待确认。底层参考仓库是 https://github.com/zeromq/zeromq4-x.git ；如何接入 libzmq 待确认。
 
+## 当前阶段与下一次会话
+
+2026-12-17，工程骨架已建立，产品需求尚未访谈。下次继续本项目时先读 `docs/architecture.md`，使用 Superpowers brainstorming 交互梳理需求。先请用户描述一个完整的板间业务场景，再根据回答逐项确认命令、数据、异常和可验收的结果。不要一次抛出全部技术选项。
+
+先整理出用户可审阅的需求草稿，标明范围、验收条件和未决项。用户明确批准前不进入实现计划或产品开发。阶段变化时更新本节，后续会话从已有草稿和未决项接续。
+
 ## 快速开始
 
 ```bash
@@ -14,7 +20,7 @@
 
 ## 架构
 
-本轮只建立约束，不设计协议。传输使用 libzmq。以后出现的 `zmq_*` 调用只能留在同一个传输边界内，边界的目录尚未确定。命令与数据的 socket、帧格式和序列化见 `docs/architecture.md` 的待确认清单，不得提前编造。
+协议尚未确定。传输使用 libzmq。以后出现的 `zmq_*` 调用只能留在同一个传输边界内，边界的目录尚未确定。命令与数据的 socket、帧格式和序列化见 `docs/architecture.md` 的待确认清单，不得提前编造。
 
 ## 目录
 
@@ -23,13 +29,13 @@
 - `scripts/verify.sh` — 统一验证入口
 - `CMakeLists.txt` — C++17 工程壳，尚无产品目标
 - `.clang-format` — 格式化约束
-- `tmp.md` — Harness 技能提示词笔记，不是本仓库契约
+- `tmp*.md` — 历史参考笔记，工程约定以本文件和 `docs/` 为准
 
 产品源码在规格批准前不创建。
 
 ## 必须遵守
 
-1. 先读本文件，再按下面的地图打开文档。口头决定不算数。已批准的规格在 `docs/superpowers/specs/`，实现计划在 `docs/superpowers/plans/`。尚未批准的事项只留在 `docs/architecture.md` 的待确认清单。
+1. 先读本文件，再按文档地图打开相关文件。规格须标明审批状态。只有用户明确批准的 `approved` 版本可作为实现依据。审批和未决项管理见 `docs/architecture.md`。
 2. 未确认的协议、地址、端口、序列化、版本、板卡和编译器保持待确认。规格自检发现歧义时先问用户，不得擅自写成事实。
 3. 规格、架构和实现计划使用已安装的 Superpowers：brainstorming，然后 writing-plans。执行使用它的 subagent 或 executing-plans。不要另写 PLAN.md、任务板或自研编排。
 4. 完成改动后运行 `./scripts/verify.sh`。这是 Superpowers 的测试命令。退出码不是 0 时，不得宣称产品验证已通过。退出码 2 表示工具链未就绪。
@@ -41,7 +47,7 @@
 ## 文档地图
 
 - 架构约束与待确认项：`docs/architecture.md`
-- 已批准规格：`docs/superpowers/specs/`
+- 需求草稿及规格（先查状态）：`docs/superpowers/specs/`
 - 实现计划：`docs/superpowers/plans/`
 - 编码规范：`docs/conventions.md`
 - 测试规范：`docs/testing.md`
@@ -49,15 +55,13 @@
 
 ## 常见任务
 
-- 检查仓库是否自洽：`./scripts/verify.sh`
+- 检查工程：`./scripts/verify.sh`。改动验证逻辑后还要运行 `./scripts/verify.sh --self-test`
 - 判断某项技术是否已决定：读 `docs/architecture.md` 的待确认清单
-- 生产规格和架构：Superpowers brainstorming，写入 `docs/superpowers/specs/`
+- 编写规格和架构：Superpowers brainstorming，写入 `docs/superpowers/specs/`
 - 写实现计划：Superpowers writing-plans，写入 `docs/superpowers/plans/`
 - Grok Build、Cursor、Codex：规则就是本文件
 - Claude Code：从 `CLAUDE.md` 进入，该文件只引用本文件
 
 ## 权限
 
-可以修改工程文件并运行验证。不可以提交或推送、写入密钥、删除测试，或把待确认项实现成既定协议。
-
-状态：2026-12-17，仅完成 Harness 初始化。业务设计与业务代码尚未开始。
+可以修改工程文件并运行验证。提交和推送遵守上文第 5 条。禁止写入密钥、删除测试或把待确认项实现成既定协议。
