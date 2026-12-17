@@ -1,0 +1,7 @@
+build/
+.superpowers/
+.evidence/
+CLAUDE.local.md
+CMakeUserPresets.json
+compile_commands.json
+.cache/
