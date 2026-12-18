@@ -1,6 +1,6 @@
 # 双板需求访谈必读 · 参考库机制与候选需求
 
-适用于主板发命令、加速卡回传推理结果及双端独立 Demo。依据 [需求草稿](../docs/superpowers/specs/2026-12-17-dual-board-requirements.md) 的「访谈记录」和「当前待答」接续。以最新用户答复为准，不重问已决事项。
+适用于主板发命令、加速卡回传推理结果及双端独立 Demo。依据 [首版需求规格](../docs/superpowers/specs/2026-12-17-dual-board-requirements.md) 的「访谈记录」和「当前待答」接续。以最新用户答复为准，不重问已决事项。
 
 ## 使用方式
 
@@ -12,7 +12,9 @@
 
 | 优先参考的场景 | 实现入口与机制 | 匹配及可移用部分 | 不能照搬的部分 |
 | --- | --- | --- | --- |
+| 通信路径 · U-COMM-01、AT-14 | R06 [ZeroMQ 网络端点示例](src/libzmq/doc/zmq_tcp.txt) | 用双端 Demo 核对实际端点、命令应答与结果回传 | TCP 仅为示例，不限定传输协议或库版本。示例不能证明基于 PCIe 的虚拟网卡已连通 |
 | 双端正常交互 · U-DEMO-01/02 | R02 Gazebo Transport [服务应答匹配](src/gz-transport/src/NodeShared.cc#L924-L938)和[发布示例](src/gz-transport/example/publisher.cc) | 高。整体交互最接近。可分别核对请求结果和持续收到的数据 | 当前应答匹配尚不能说明可查询历史结果，也不能证明已收到首条推理数据 |
+| 同步发送 · U-CTRL-07 | R02 [阻塞请求](src/gz-transport/include/gz/transport/detail/Node.hh#L605-L681) 与 [等到应答或超时](src/gz-transport/include/gz/transport/ReqHandler.hh#L120-L136)，R07 [同步包装](src/MAVSDK/src/mavsdk/core/mavlink_command_sender.cpp#L40-L57) | 高，限「调用线程等待匹配应答或超时，超时返回失败，同一次不自动再发」。同步调用包在已有发送之上 | 不把 R07 忽略执行中、等到最终结果当作本需求。不规定上游返回类型。异步模式的自动重试仍按 U-CTRL-01 |
 | 命令超时和进度 · U-CTRL-01/04、U-DEMO-03 | R07 MAVSDK [进行中](src/MAVSDK/src/mavsdk/core/mavlink_command_sender.cpp#L240-L261)和[有限重试](src/MAVSDK/src/mavsdk/core/mavlink_command_sender.cpp#L293-L352) | 高。区分无应答、正在执行、最终结果。可借用丢首包后观察重发次数的场景 | 上游次数和等待时长没有被用户选定。超时不能证明业务失败 |
 | 多任务并发 · U-DEMO-03 | R07 [相同命令编号等待](src/MAVSDK/src/mavsdk/core/mavlink_command_sender.cpp#L374-L396)，R02 [异步请求](src/gz-transport/example/requester_async.cc) | 部分。用两个任务同时设参、先发后回检查归属 | 同编号排队会影响并发。首版是否允许跨任务相互等待尚需澄清 |
 | 加速卡提交队列 · U-DP-01/02 | R03 DepthAI [LockingQueue::push](src/depthai-core/include/depthai/utility/LockingQueue.hpp#L106-L130)和[主机接收示例](src/depthai-core/examples/MobileNet/rgb_mobilenet.cpp#L71-L73) | 高，限正容量下的队满丢最旧。可移用保留元素的断言 | 主机接收队列与加速卡提交队列位置不同。此实现只证明策略 A 的行为 |
