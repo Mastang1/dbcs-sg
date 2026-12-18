@@ -3,3 +3,6 @@ build/
 .evidence/
 CLAUDE.local.md
 .cache/
+
+# Local upstream reference snapshots
+/refs/src/

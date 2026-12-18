@@ -1,0 +1,126 @@
+{
+  "retrieved": "2026-12-18",
+  "sources": [
+    {
+      "id": "R01",
+      "repository": "https://github.com/jeffbass/imagezmq",
+      "ref": "HEAD",
+      "commit": "093b68cf23dd5603d1e01c0ca1f73aedad65bb46",
+      "path": "src/imagezmq",
+      "archive_url": "https://codeload.github.com/jeffbass/imagezmq/zip/093b68cf23dd5603d1e01c0ca1f73aedad65bb46",
+      "tree_url": "https://api.github.com/repos/jeffbass/imagezmq/git/trees/093b68cf23dd5603d1e01c0ca1f73aedad65bb46?recursive=1",
+      "archive_sha256": "28e8f79c0a00b6ff925d55a3ee03236a2dbcd9cc35b05352c00c25d7d964b8d1",
+      "files": 76
+    },
+    {
+      "id": "R02",
+      "repository": "https://github.com/gazebosim/gz-transport",
+      "ref": "gz-transport13",
+      "commit": "f02b91794e33de3e6141c663fd1555f7a595b757",
+      "path": "src/gz-transport",
+      "archive_url": "https://codeload.github.com/gazebosim/gz-transport/zip/f02b91794e33de3e6141c663fd1555f7a595b757",
+      "tree_url": "https://api.github.com/repos/gazebosim/gz-transport/git/trees/f02b91794e33de3e6141c663fd1555f7a595b757?recursive=1",
+      "archive_sha256": "da3f166837a3e8f8a5c0ed712a11cda336cc4b6dd6b972a6610b4e1689d1e6ae",
+      "files": 331
+    },
+    {
+      "id": "R03",
+      "repository": "https://github.com/luxonis/depthai-core",
+      "ref": "v2.30.0",
+      "commit": "e0f6b52d048ef7ceac2ecd44deb2e161dbb97699",
+      "path": "src/depthai-core",
+      "archive_url": "https://codeload.github.com/luxonis/depthai-core/zip/e0f6b52d048ef7ceac2ecd44deb2e161dbb97699",
+      "tree_url": "https://api.github.com/repos/luxonis/depthai-core/git/trees/e0f6b52d048ef7ceac2ecd44deb2e161dbb97699?recursive=1",
+      "archive_sha256": "36b4248457acc2c332e19e39369e72eab5bca53b1f8e099d0ed7ffd463caa7d2",
+      "files": 367
+    },
+    {
+      "id": "R04",
+      "repository": "https://github.com/eProsima/Micro-XRCE-DDS-Client",
+      "ref": "v2.4.3",
+      "commit": "d44dc3fa0c488376e34d26ed92853f1c66dcb670",
+      "path": "src/Micro-XRCE-DDS-Client",
+      "archive_url": "https://codeload.github.com/eProsima/Micro-XRCE-DDS-Client/zip/d44dc3fa0c488376e34d26ed92853f1c66dcb670",
+      "tree_url": "https://api.github.com/repos/eProsima/Micro-XRCE-DDS-Client/git/trees/d44dc3fa0c488376e34d26ed92853f1c66dcb670?recursive=1",
+      "archive_sha256": "aabc4bd3efeaaad05184b24bca2d69b366f76ae499d23b16720c4164124d5187",
+      "files": 315
+    },
+    {
+      "id": "R05",
+      "repository": "https://github.com/eProsima/Micro-XRCE-DDS-Agent",
+      "ref": "v2.4.3",
+      "commit": "73622810d984349b80bbac0ef55fc0b694d62222",
+      "path": "src/Micro-XRCE-DDS-Agent",
+      "archive_url": "https://codeload.github.com/eProsima/Micro-XRCE-DDS-Agent/zip/73622810d984349b80bbac0ef55fc0b694d62222",
+      "tree_url": "https://api.github.com/repos/eProsima/Micro-XRCE-DDS-Agent/git/trees/73622810d984349b80bbac0ef55fc0b694d62222?recursive=1",
+      "archive_sha256": "63d7e49f345e355da4af49e9dadcea2eb10560e5581afe969ce9a3fba0db96fa",
+      "files": 213
+    },
+    {
+      "id": "R06",
+      "repository": "https://github.com/zeromq/libzmq",
+      "ref": "v4.3.5",
+      "commit": "622fc6dde99ee172ebaa9c8628d85a7a1995a21d",
+      "path": "src/libzmq",
+      "archive_url": "https://codeload.github.com/zeromq/libzmq/zip/622fc6dde99ee172ebaa9c8628d85a7a1995a21d",
+      "tree_url": "https://api.github.com/repos/zeromq/libzmq/git/trees/622fc6dde99ee172ebaa9c8628d85a7a1995a21d?recursive=1",
+      "archive_sha256": "651f772b10ec20a2cc8701c22d5691fb8e293e7211a864eff8f3bb6dc8b0d152",
+      "files": 811
+    },
+    {
+      "id": "R07",
+      "repository": "https://github.com/mavlink/MAVSDK",
+      "ref": "v2.12.12",
+      "commit": "a82b29756dcc4ea44c8c2c18f116b2cbdf4142c3",
+      "path": "src/MAVSDK",
+      "archive_url": "https://codeload.github.com/mavlink/MAVSDK/zip/a82b29756dcc4ea44c8c2c18f116b2cbdf4142c3",
+      "tree_url": "https://api.github.com/repos/mavlink/MAVSDK/git/trees/a82b29756dcc4ea44c8c2c18f116b2cbdf4142c3?recursive=1",
+      "archive_sha256": "9f6219ce45082cd41871dd3fca79800b6ae73efd563c9c31a3d8bdeb38b40677",
+      "files": 851
+    },
+    {
+      "id": "R08",
+      "repository": "https://github.com/zeromq/zeromq4-x",
+      "ref": "v4.0.10",
+      "commit": "267699b1ce7791bb360a794b9230b21676129612",
+      "path": "src/zeromq4-x",
+      "archive_url": "https://codeload.github.com/zeromq/zeromq4-x/zip/267699b1ce7791bb360a794b9230b21676129612",
+      "tree_url": "https://api.github.com/repos/zeromq/zeromq4-x/git/trees/267699b1ce7791bb360a794b9230b21676129612?recursive=1",
+      "archive_sha256": "4a035bfeb4d25e1848d8f0f026144123f2663389b236b8be6e4990e8c77af17e",
+      "files": 366
+    },
+    {
+      "id": "submodule-depthai-bootloader-shared",
+      "repository": "https://github.com/luxonis/depthai-bootloader-shared",
+      "ref": "parent gitlink",
+      "commit": "b287ecbacd3b0c963b5dfcf95767123b0c143b57",
+      "path": "src/depthai-core/shared/depthai-bootloader-shared",
+      "archive_url": "https://codeload.github.com/luxonis/depthai-bootloader-shared/zip/b287ecbacd3b0c963b5dfcf95767123b0c143b57",
+      "tree_url": "https://api.github.com/repos/luxonis/depthai-bootloader-shared/git/trees/b287ecbacd3b0c963b5dfcf95767123b0c143b57?recursive=1",
+      "archive_sha256": "145ba501357ceed0037d97456b653662aaba9b5cc8baa4b44c3f2c011b8a0bb9",
+      "files": 12
+    },
+    {
+      "id": "submodule-depthai-shared",
+      "repository": "https://github.com/luxonis/depthai-shared",
+      "ref": "parent gitlink",
+      "commit": "e8d92d41daa87edc2d44d53e9ccc42f152ac3db1",
+      "path": "src/depthai-core/shared/depthai-shared",
+      "archive_url": "https://codeload.github.com/luxonis/depthai-shared/zip/e8d92d41daa87edc2d44d53e9ccc42f152ac3db1",
+      "tree_url": "https://api.github.com/repos/luxonis/depthai-shared/git/trees/e8d92d41daa87edc2d44d53e9ccc42f152ac3db1?recursive=1",
+      "archive_sha256": "fdab06bf6df5ff37d90ff14f67fc155df419f9c29229d973287c338f984b73f9",
+      "files": 122
+    },
+    {
+      "id": "submodule-MAVSDK-Proto",
+      "repository": "https://github.com/mavlink/MAVSDK-Proto",
+      "ref": "parent gitlink",
+      "commit": "34bce6d61dba5f72b602bdbd31f04fceff093881",
+      "path": "src/MAVSDK/proto",
+      "archive_url": "https://codeload.github.com/mavlink/MAVSDK-Proto/zip/34bce6d61dba5f72b602bdbd31f04fceff093881",
+      "tree_url": "https://api.github.com/repos/mavlink/MAVSDK-Proto/git/trees/34bce6d61dba5f72b602bdbd31f04fceff093881?recursive=1",
+      "archive_sha256": "00b9f55ef2bcf2416f192a1ef52a28278f5b33aeb0559c691b2e223756f83b9b",
+      "files": 59
+    }
+  ]
+}
